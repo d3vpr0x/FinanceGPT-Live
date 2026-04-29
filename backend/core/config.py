@@ -123,15 +123,19 @@ class Settings(BaseSettings):
             return v
         raise ValueError(v)
     
-    @validator("environment")
+    @validator("environment", pre=True)
     def validate_environment(cls, v):
+        if isinstance(v, str):
+            v = v.replace('"', '').replace("'", "").strip()
         allowed_envs = ["development", "staging", "production"]
         if v not in allowed_envs:
             raise ValueError(f"Environment must be one of {allowed_envs}")
         return v
     
-    @validator("log_level")
+    @validator("log_level", pre=True)
     def validate_log_level(cls, v):
+        if isinstance(v, str):
+            v = v.replace('"', '').replace("'", "").strip()
         allowed_levels = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
         if v.upper() not in allowed_levels:
             raise ValueError(f"Log level must be one of {allowed_levels}")
