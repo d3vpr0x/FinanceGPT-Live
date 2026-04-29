@@ -292,7 +292,7 @@ http://127.0.0.1:8001/
 
 ### 1️⃣ **Clone Repository**
 ```bash
-git clone https://github.com/D3V-S4NJ4Y/FinanceGPT-Live.git
+git clone https://github.com/d3vpr0x/FinanceGPT-Live.git
 ```
 
 ```bash
@@ -575,57 +575,3 @@ This FinanceGPT-Live platform represents a complete, working financial analysis 
 - [ ] Advanced risk management tools
 
 ---
-
-### **Contributors**
-
-<div align="center">
-
-## 👥 **Meet Our Development Team** 
-
-</div>
-
-#### ** Core Development Team**
-- **[Tushar Sahu](https://github.com/sahutushar)** - *Lead Full-Stack Developer*
-  - Backend Architecture & API Development
-  - Database Design & Optimization
-  - System Integration & DevOps
-
-#### ** AI/ML Engineering Team**  
-- **[Sanjay Kumar](https://github.com/D3V-S4NJ4Y)** - *AI/ML Engineer & Project Lead*
-  - Machine Learning Models & Algorithms
-  - Trading Signals & Predictive Analytics
-  - AI Agents System Development
-
-#### ** UI/UX Design Team**
-- **[Shivam Dewangan](https://github.com/shivam-dewangan)** - *Frontend Developer & UI Designer*
-  -  User Interface Design & Development
-  -  Responsive Design & Mobile Optimization
-  -  User Experience & Interaction Design
-
-#### ** QA & Testing Team**
-- **[Jyoti Kumari](https://github.com/_______)** - *Quality Assurance Lead*
-  -  Testing Strategy & Automation
-  -  Bug Detection & Performance Testing
-  -  Quality Standards & Documentation
-
-- **[Nidhi Kumari](https://github.com/_______)** - *Software Tester & Quality Analyst*
-  -  Manual Testing & User Acceptance Testing
-  -  Test Case Design & Execution
-  -  Cross-Platform Compatibility Testing
-
-<div align="center">
-
-### **🏆 Team Stats**
-![Team Size](https://img.shields.io/badge/Team%20Size-5%20Developers-blue?style=for-the-badge&logo=github)
-![Project Status](https://img.shields.io/badge/Status-Active%20Development-green?style=for-the-badge&logo=rocket)
-![Collaboration](https://img.shields.io/badge/Collaboration-Agile%20Workflow-orange?style=for-the-badge&logo=slack)
-
-</div>
-
----
-
-<div align="center">
-
-### 🌟 **Star this repository if you find it useful!** 🌟
-**Made by [FinanceGPT-Live Team](https://github.com/D3V-S4NJ4Y/FinanceGPT-Live) | © 2025 | All Rights Reserved** 
-</div>

@@ -25,9 +25,8 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(default=30, env="ACCESS_TOKEN_EXPIRE_MINUTES")
     
     # AI/LLM Configuration
-    openai_api_key: Optional[str] = Field(None, env="OPENAI_API_KEY")
-    anthropic_api_key: Optional[str] = Field(None, env="ANTHROPIC_API_KEY")
-    default_model: str = Field(default="gpt-4-turbo-preview", env="DEFAULT_MODEL")
+    gemini_api_key: Optional[str] = Field(None, env="GEMINI_API_KEY")
+    default_model: str = Field(default="gemini-1.5-flash", env="DEFAULT_MODEL")
     max_tokens: int = Field(default=4096, env="MAX_TOKENS")
     temperature: float = Field(default=0.7, env="TEMPERATURE")
     
@@ -164,7 +163,7 @@ class Settings(BaseSettings):
     def get_ai_config(self) -> Dict[str, Any]:
         """Get AI/LLM configuration dictionary"""
         return {
-            "openai_api_key": self.openai_api_key,
+            "gemini_api_key": self.gemini_api_key,
             "default_model": self.default_model,
             "max_tokens": self.max_tokens,
             "temperature": self.temperature,

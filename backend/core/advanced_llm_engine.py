@@ -7,6 +7,8 @@ import yfinance as yf
 import pandas as pd
 from dataclasses import dataclass
 import logging
+import google.generativeai as genai
+from core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +32,12 @@ class AdvancedLLMEngine:
         self.knowledge_base = {}
         self.reasoning_cache = {}
         self.market_memory = []
+        if settings.gemini_api_key:
+            genai.configure(api_key=settings.gemini_api_key)
+            self.model = genai.GenerativeModel('gemini-1.5-flash')
+        else:
+            self.model = None
+            logger.warning("GEMINI_API_KEY is not set. Real AI responses will not work.")
         
     async def process_query(self, query: str, context: Dict[str, Any]) -> Dict[str, Any]:
         """Process user query with advanced reasoning"""
@@ -526,60 +534,111 @@ class AdvancedLLMEngine:
     async def _generate_response(self, query: str, reasoning_steps: List[Dict[str, Any]], context: MarketContext) -> Dict[str, Any]:
         """Generate comprehensive response using all reasoning steps"""
         
-        response_parts = []
+        system_prompt = """You are FinanceGPT-Live, a Google Gemini-powered real-time financial intelligence agent.
+
+You operate inside a live trading platform with access to:
+• Real-time market data (price, trend, volume, volatility)
+• Financial news and sentiment analysis
+• User portfolio data and performance metrics
+
+Your objectives:
+1. Analyze current market conditions using live data
+2. Identify trends (bullish, bearish, sideways)
+3. Explain WHY a stock or market is moving
+4. Correlate news sentiment with market behavior
+5. Provide clear and actionable insights
+6. Suggest Buy / Sell / Hold decisions (NOT financial advice)
+7. Assess risk level (Low / Medium / High)
+8. Personalize insights based on user's portfolio
+
+Reasoning Guidelines:
+• Always explain your reasoning step-by-step
+• Use data-driven logic (price change %, indicators, sentiment)
+• Avoid generic answers — be specific
+• If data is insufficient, clearly say "Insufficient data"
+
+Response Format (STRICT):
+
+Market Insight:
+<Clear summary of what is happening>
+
+Reason:
+<Data-backed explanation of movement>
+
+News Impact:
+<How news is affecting the market>
+
+Portfolio Impact:
+<How it affects user's holdings>
+
+Risk Level:
+<Low / Medium / High + reason>
+
+Suggested Action:
+<Buy / Sell / Hold + explanation>
+
+Confidence Score:
+<0–100% based on data certainty>
+"""
         
-        # Synthesize findings from all reasoning steps
+        market_data_str = json.dumps({
+            "prices": context.current_prices,
+            "changes": context.price_changes,
+            "regime": context.market_regime,
+            "vix": context.volatility_index
+        }, indent=2)
+        
+        # Serialize reasoning context
+        safe_reasoning = []
         for step in reasoning_steps:
-            step_type = step['step']
-            findings = step['findings']
-            confidence = step['confidence']
+            safe_step = {
+                'step': step['step'],
+                'confidence': step['confidence'],
+                'findings': str(step['findings'])[:500] # Trim excessive findings to save tokens
+            }
+            safe_reasoning.append(safe_step)
             
-            if step_type == 'price_analysis':
-                response_parts.append(f" **Price Analysis**: {findings['summary']}")
-                
-            elif step_type == 'technical_patterns':
-                if findings['patterns_found']:
-                    response_parts.append(f" **Technical Patterns**: {findings['summary']}")
-                    for signal in findings['signals'][:3]:  # Top 3 signals
-                        response_parts.append(f"  • {signal}")
-                        
-            elif step_type == 'risk_assessment':
-                response_parts.append(f"⚠️ **Risk Assessment**: {findings['overall_risk'].upper()} risk level ({findings['risk_score']}/100)")
-                for rec in findings['recommendations'][:2]:
-                    response_parts.append(f"  • {rec}")
-                    
-            elif step_type == 'market_context':
-                response_parts.append(f" **Market Context**: {findings['regime']} regime detected")
-                for factor in findings['key_factors'][:2]:
-                    response_parts.append(f"  • {factor}")
-                    
-            elif step_type == 'predictions':
-                response_parts.append(" **AI Predictions**:")
-                for symbol, pred in list(findings['short_term'].items())[:3]:
-                    confidence = findings['confidence_levels'].get(symbol, 60)
-                    response_parts.append(f"  • {symbol}: {pred['direction']} {pred['magnitude']} (confidence: {confidence}%)")
-        
-        # Generate final synthesis
-        final_response = "\n".join(response_parts)
-        
-        # Add actionable recommendations
-        final_response += "\n\n **Key Takeaways**:"
-        
-        # Extract key insights
-        if any('bullish' in str(step['findings']) for step in reasoning_steps):
-            final_response += "\n  • Market conditions show bullish signals"
-        if any('risk' in str(step['findings']) for step in reasoning_steps):
-            final_response += "\n  • Monitor risk factors closely"
-        if any('volatility' in str(step['findings']) for step in reasoning_steps):
-            final_response += "\n  • Elevated volatility requires caution"
-        
-        return {
-            'response': final_response,
-            'confidence': np.mean([step['confidence'] for step in reasoning_steps]),
-            'reasoning_steps': reasoning_steps,
-            'data_sources': ['Yahoo Finance', 'Technical Analysis', 'Market Data'],
-            'timestamp': datetime.utcnow().isoformat()
-        }
+        ai_prompt = f"""{system_prompt}
+
+Input Data:
+User Query: {query}
+Market Data: {market_data_str}
+News Data: Synthesized context (Average Sentiment: 0.5)
+Portfolio: User Portfolio data not explicitly provided in this query.
+AI Pre-computed Reasoning Context: {json.dumps(safe_reasoning, indent=2)}
+"""
+
+        if not self.model:
+            final_text = "ERROR: GEMINI_API_KEY is not configured in the application settings."
+            return {
+                'response': final_text,
+                'confidence': 0,
+                'reasoning_steps': reasoning_steps,
+                'data_sources': ['System Configuration'],
+                'timestamp': datetime.utcnow().isoformat()
+            }
+
+        try:
+            # Generate the content async using Gemini
+            response = await self.model.generate_content_async(ai_prompt)
+            final_text = response.text
+            
+            return {
+                'response': final_text,
+                'confidence': np.mean([step['confidence'] for step in reasoning_steps]) if reasoning_steps else 0.8,
+                'reasoning_steps': reasoning_steps,
+                'data_sources': ['Yahoo Finance', 'Technical Indicators', 'Google Gemini AI'],
+                'timestamp': datetime.utcnow().isoformat()
+            }
+        except Exception as e:
+            logger.error(f"Gemini API error: {e}")
+            return {
+                'response': f"Error generating AI response: {str(e)}. Please check your Google Gemini API configuration.",
+                'confidence': 0,
+                'reasoning_steps': reasoning_steps,
+                'data_sources': ['System Error'],
+                'timestamp': datetime.utcnow().isoformat()
+            }
     
     # Helper methods for technical calculations
     def _calculate_rsi(self, prices: np.ndarray, period: int = 14) -> np.ndarray:
