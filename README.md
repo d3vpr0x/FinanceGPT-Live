@@ -346,14 +346,9 @@ FINNHUB_KEY="YOUR_API_KEY"
 ```bash
 NEWS_API_KEY="YOUR_API_KEY"
 ```
-#### Website: https://openai.com/api/
+#### Website: https://aistudio.google.com/app/apikey
 ```bash
-OPENAI_API_KEY="YOUR_API_KEY"
-```
-
-#### Optional: For advanced features
-```bash
-PATHWAY_LICENSE_KEY="your-pathway-license"
+GEMINI_API_KEY="YOUR_API_KEY"
 ```
 
 ## 4️⃣ **Frontend Setup**
@@ -427,6 +422,18 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8001
 🌐 Frontend:    http://127.0.0.1:3000      ← Main Application
 🔌 Backend API: http://127.0.0.1:8001      ← API Server
 📚 API Docs:    http://127.0.0.1:8001/docs ← Interactive API Documentation
+```
+
+## 🐳 **Docker Deployment (Ready for Cloud)**
+
+You can easily run the backend using Docker, which is perfect for deploying to **Google Cloud Run**, **AWS App Runner**, or **Render**.
+
+```bash
+# Build the Docker image
+docker build -t financegpt-live .
+
+# Run the container (Ensure your .env file is ready)
+docker run -p 8001:8001 --env-file .env financegpt-live
 ```
 
 ### ⚡ Verification Steps
